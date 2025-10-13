@@ -40,6 +40,8 @@ export default function EtchADate() {
 
   const [busy, setBusy] = useState(false);
   const [date, setDate] = useState("");
+  const [confidence, setConfidence] = useState("");
+  const [interpretation, setInterpretation] = useState("");
   const [err, setErr] = useState("");
 
   /* helpers */
@@ -243,6 +245,8 @@ export default function EtchADate() {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "API error");
       setDate(j.date || "");
+      setConfidence(j.confidence || "");
+      setInterpretation(j.interpretation || "");
       if (!j.date) setErr("Unable to read");
     } catch (e: any) {
       setErr(e.message || "error");
@@ -259,9 +263,8 @@ export default function EtchADate() {
   // Total: CFG.w + 6 + 8 + 48 = CFG.w + 62
   const frameWidth = CFG.w + 62;
 
-  /* ─────────── render ─────────── */
   return (
-    <div className="min-h-screen flex flex-col items-center pt-8 bg-gray-200">
+    <div className="min-h-screen flex flex-col items-center pt-8 bg-gray-200 pb-12">
       {/* frame */}
       <div
         className="rounded-3xl bg-red-600 p-6 pb-8 shadow-xl border-8 border-red-700"
@@ -271,7 +274,7 @@ export default function EtchADate() {
           Etch A Date
         </h1>
         <p className="text-center text-white/80 text-sm -mt-1 mb-4">
-          Draw date (any format). Use arrow keys (desktop).
+          Draw date (any format)
         </p>
 
         {/* screen */}
@@ -307,7 +310,7 @@ export default function EtchADate() {
               Erase 🧽
             </button>
             <button className="btn" onClick={submit} disabled={busy}>
-              Date 🖋
+              {busy ? "Reading..." : "Date 🖋"}
             </button>
           </div>
 
@@ -328,7 +331,7 @@ export default function EtchADate() {
           </div>
         </div>
 
-        {/* mobile shake button */}
+        {/* mobile shake */}
         {mobile && !shakeOK && (
           <div className="flex justify-center mt-4">
             <button className="btn" onClick={enableShake}>
@@ -347,6 +350,38 @@ export default function EtchADate() {
           readOnly
           value={err || date}
         />
+
+        {/* Confidence & Interpretation */}
+        {!err && date && (
+          <div className="mt-3 space-y-2">
+            {/* Confidence Badge */}
+            {confidence && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-600 text-xs">Confidence:</span>
+                <span
+                  className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                    confidence === "high"
+                      ? "bg-green-100 text-green-700"
+                      : confidence === "medium"
+                        ? "bg-yellow-100 text-yellow-700"
+                        : "bg-red-100 text-red-700"
+                  }`}
+                >
+                  {confidence.toUpperCase()}
+                </span>
+              </div>
+            )}
+
+            {/* Interpretation Text */}
+            {interpretation && (
+              <div className="bg-gray-50 border border-gray-200 rounded p-3">
+                <p className="text-gray-700 text-xs italic">
+                  "{interpretation}"
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* styles */}
@@ -381,6 +416,10 @@ export default function EtchADate() {
         }
         .btn:hover:enabled {
           background: #eee;
+        }
+        .btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
         }
         @keyframes shake {
           0%,
