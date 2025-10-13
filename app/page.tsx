@@ -180,6 +180,7 @@ export default function EtchADate() {
       if (!a) return;
       const t = Date.now();
       if (t - lt < CFG.shakeStep) return;
+      if (a.x === null || a.y === null || a.z === null) return;
       const s = Math.abs(a.x - lx) + Math.abs(a.y - ly) + Math.abs(a.z - lz);
       if (s > CFG.shakeThr) {
         reset();
@@ -270,7 +271,7 @@ export default function EtchADate() {
           Etch A Date
         </h1>
         <p className="text-center text-white/80 text-sm -mt-1 mb-4">
-          Draw date (any format)
+          Draw date (any format). Use arrow keys (desktop).
         </p>
 
         {/* screen */}
