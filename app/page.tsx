@@ -128,9 +128,10 @@ export default function EtchADate() {
     const mot=(e:DeviceMotionEvent)=>{
       const a=e.accelerationIncludingGravity; if(!a) return;
       const t=Date.now(); if(t-lt<CFG.shakeStep) return;
-      const s=Math.abs(a.x-lx)+Math.abs(a.y-ly)+Math.abs(a.z-lz);
+      const ax = a.x ?? 0, ay = a.y ?? 0, az = a.z ?? 0;
+      const s=Math.abs(ax-lx)+Math.abs(ay-ly)+Math.abs(az-lz);
       if(s>CFG.shakeThr){reset();setShaking(true);setTimeout(()=>setShaking(false),CFG.shakeAnim);}
-      lx=a.x??0;ly=a.y??0;lz=a.z??0;lt=t;};
+      lx=ax;ly=ay;lz=az;lt=t;};
     window.addEventListener('devicemotion',mot);
     return()=>window.removeEventListener('devicemotion',mot);
   },[mobile,shakeOK]);
